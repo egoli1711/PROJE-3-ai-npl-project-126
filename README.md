@@ -38,39 +38,37 @@ istekte Hugging Face'ten indirip önbelleğe alır; ilk analiz model indirme
 süresince bekleyebilir. Yanıt olumlu/olumsuz etiketi, güven skoru ve model
 adını içerir. Model ağırlıkları Git'e eklenmez.
 
-## Yapılandırma
+## Çalışma kipleri
 
-`BACKEND_API_URL`, frontend'in backend adresidir. Yerel kullanımda `.env`
-dosyasından okunur. Streamlit Community Cloud dağıtımında uygulamanın
-**Settings > Secrets** bölümüne aşağıdaki TOML değerini ekleyin:
+Varsayılan olarak Streamlit arayüzü duygu analizi modelini kendi sürecinde
+çalıştırır. Bu kipte ayrıca FastAPI servisi kurmak gerekmez; model ilk analizde
+Hugging Face'ten indirilir ve önbelleğe alınır. `BACKEND_API_URL` ayarlanırsa
+arayüz bunun yerine ayrı FastAPI backend'ine istek gönderir. Yerel `.env`
+dosyası ve Streamlit Cloud **Settings > Secrets** bu ayarı sağlar:
 
 ```toml
 BACKEND_API_URL = "https://<public-backend-url>"
 ```
 
-`.env` ve Streamlit secrets Git'e eklenmemelidir. Model ağırlıkları da
-`.gitignore` ile dışarıda tutulur; dağıtımda bunları uygun bir model deposundan
-veya güvenli dosya saklama hizmetinden yükleyin.
+Streamlit Cloud'da `BACKEND_API_URL` secret'ı eklenmezse arayüz yerel model
+kipinde çalışır. Ayar `127.0.0.1` veya `localhost` ise ve backend'e
+ulaşılamazsa arayüz otomatik olarak Streamlit içindeki modele geçer; bu
+adresler buluttaki ayrı bir backend'e bağlanmaz. Uzak API kullanmak için
+erişilebilir bir HTTPS adresi tanımlayın. `.env` ve Streamlit secrets Git'e
+eklenmemeli; model ağırlıkları `.gitignore` ile dışarıda tutulmalıdır.
 
 ## GitHub ve Streamlit dağıtımı
 
-1. Projeyi bir GitHub deposuna yükleyin; `.env`, sanal ortam ve model
-   ağırlıklarını yüklemeyin.
-2. FastAPI backend'ini internete açık ayrı bir Python web servisine dağıtın.
-   Örneğin Render'da GitHub deposunu seçip kök dizini boş bırakın; build
-   komutunu `pip install -r backend/requirements.txt`, start komutunu
-   `python -m uvicorn backend.app:app --host 0.0.0.0 --port $PORT` ve health
-   check yolunu `/health` olarak ayarlayın.
-3. Streamlit Community Cloud'da depoyu ve `frontend/app.py` giriş dosyasını
+1. Projeyi GitHub'a yükleyin; `.env`, sanal ortam ve model ağırlıklarını
+   yüklemeyin.
+2. Streamlit Community Cloud'da depoyu ve `frontend/app.py` giriş dosyasını
    seçin. Bağımlılıklar `frontend/requirements.txt` dosyasından kurulur.
-4. Streamlit uygulamasında `BACKEND_API_URL` secret'ını backend'in HTTPS
-   adresine ayarlayın; örneğin
-   `BACKEND_API_URL = "https://<backend-servis-adı>.onrender.com"`. Ardından
-   Streamlit uygulamasını yeniden başlatın.
+3. `BACKEND_API_URL` secret'ı eklemeyin; uygulama modeli Streamlit sunucusunda
+   çalıştırır. İlk analizde model indirilirken bekleyin.
 
-Streamlit Community Cloud yalnızca Streamlit arayüzünü barındırır; FastAPI
-backend'i ayrıca dağıtılmalıdır. Streamlit uygulamasında `127.0.0.1` veya
-`localhost` backend adresi kullanılamaz; bunlar Streamlit sunucusunun kendisini
-gösterir. Backend servisi `backend/requirements.txt` dosyasını kurmalı ve
-PyTorch'un CPU sürümü ile model ağırlıklarını indirmek için yeterli bellek ve
-depolama sağlamalıdır.
+İsteğe bağlı olarak FastAPI'yi ayrı bir Python web servisine (örneğin Render)
+dağıtabilirsiniz: build komutu `pip install -r backend/requirements.txt`,
+start komutu `python -m uvicorn backend.app:app --host 0.0.0.0 --port $PORT`,
+health check yolu `/health`. Ardından Streamlit secrets içine backend'in HTTPS
+adresini `BACKEND_API_URL` olarak ekleyin. Her iki kip de aynı model ve
+çıkarım fonksiyonlarını kullanır.
