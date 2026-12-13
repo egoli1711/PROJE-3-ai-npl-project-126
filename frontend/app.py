@@ -30,6 +30,13 @@ try:
         st.info("Backend çalışıyor. Türkçe duygu analizi modeli ilk istekte yüklenecek.")
 except requests.RequestException as error:
     st.error(f"Backend'e bağlanılamadı ({backend_url}): {error}")
+    if backend_url.startswith(("http://127.0.0.1", "http://localhost")):
+        st.info(
+            "Streamlit Cloud'da localhost, Streamlit sunucusunun kendisidir. "
+            "FastAPI backend'ini ayrı bir servise dağıtıp Streamlit "
+            "Settings > Secrets bölümünde BACKEND_API_URL olarak HTTPS "
+            "adresini tanımlayın."
+        )
 
 text = st.text_area("Analiz edilecek metin", max_chars=10_000)
 if st.button("Analiz et", type="primary"):

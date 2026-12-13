@@ -56,14 +56,21 @@ veya güvenli dosya saklama hizmetinden yükleyin.
 
 1. Projeyi bir GitHub deposuna yükleyin; `.env`, sanal ortam ve model
    ağırlıklarını yüklemeyin.
-2. FastAPI backend'ini internete açık bir Python servisinde dağıtın. Başlatma
-   komutu: `python -m uvicorn backend.app:app --host 0.0.0.0 --port $PORT`.
+2. FastAPI backend'ini internete açık ayrı bir Python web servisine dağıtın.
+   Örneğin Render'da GitHub deposunu seçip kök dizini boş bırakın; build
+   komutunu `pip install -r backend/requirements.txt`, start komutunu
+   `python -m uvicorn backend.app:app --host 0.0.0.0 --port $PORT` ve health
+   check yolunu `/health` olarak ayarlayın.
 3. Streamlit Community Cloud'da depoyu ve `frontend/app.py` giriş dosyasını
    seçin. Bağımlılıklar `frontend/requirements.txt` dosyasından kurulur.
 4. Streamlit uygulamasında `BACKEND_API_URL` secret'ını backend'in HTTPS
-   adresine ayarlayın.
+   adresine ayarlayın; örneğin
+   `BACKEND_API_URL = "https://<backend-servis-adı>.onrender.com"`. Ardından
+   Streamlit uygulamasını yeniden başlatın.
 
 Streamlit Community Cloud yalnızca Streamlit arayüzünü barındırır; FastAPI
-backend'i ayrıca dağıtılmalıdır. Backend kurulumu `backend/requirements.txt`
-dosyasından yapılmalı ve PyTorch'un CPU sürümü ile model ağırlıklarını indirmek
-için yeterli bellek ve depolama sağlanmalıdır.
+backend'i ayrıca dağıtılmalıdır. Streamlit uygulamasında `127.0.0.1` veya
+`localhost` backend adresi kullanılamaz; bunlar Streamlit sunucusunun kendisini
+gösterir. Backend servisi `backend/requirements.txt` dosyasını kurmalı ve
+PyTorch'un CPU sürümü ile model ağırlıklarını indirmek için yeterli bellek ve
+depolama sağlamalıdır.
