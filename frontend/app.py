@@ -1,9 +1,15 @@
 import os
+import sys
+from pathlib import Path
 
 import requests
 import streamlit as st
 from dotenv import load_dotenv
 from streamlit.errors import StreamlitSecretNotFoundError
+
+project_root = str(Path(__file__).resolve().parents[1])
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
 
 load_dotenv()
 st.set_page_config(page_title="AI NLP Project", page_icon="🤖")
